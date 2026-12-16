@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentLens — SDK &amp; Span Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" />
+          <circle cx="11" cy="11" r="2.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">AgentLens <span class="badge-proto">SDK &amp; Spans Prototype</span></div>
+        <div class="brand-sub">OpenTelemetry-Compatible Observability for Multimodal Agentic Pipelines</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="stats-strip" id="global-stats">
+        <div class="stat-pill"><span class="stat-label">Runs</span><span class="stat-val" id="stat-runs">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Traces</span><span class="stat-val" id="stat-traces">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Spans</span><span class="stat-val" id="stat-spans">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Total Cost</span><span class="stat-val" id="stat-cost">$0.00</span></div>
+      </div>
+
+      <div class="demo-runner">
+        <select id="pipeline-select" aria-label="Select demo pipeline">
+          <option value="multimodal">Pipeline 3: Multimodal (ASR→LLM→RAG→Tool→LLM→TTS)</option>
+          <option value="rag">Pipeline 2: RAG + Tool (Retrieval→LLM→Tool→LLM)</option>
+          <option value="react">Pipeline 1: ReAct (LLM→Tool→LLM)</option>
+          <option value="failure">Failure Scenario (Tool Timeout &amp; Error Span)</option>
+        </select>
+        <button id="run-demo-btn" class="btn-primary">
+          <span class="btn-dot"></span> Run Instrumented Pipeline
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar: Runs & Traces -->
+    <aside class="panel sidebar">
+      <section class="sidebar-section">
+        <div class="panel-header">
+          <h2>Benchmark Runs</h2>
+          <span class="hint-text">agentlens.run.id</span>
+        </div>
+        <div id="runs-list" class="list-container"></div>
+      </section>
+
+      <section class="sidebar-section traces-section">
+        <div class="panel-header">
+          <h2>Traces in Run</h2>
+          <span class="hint-text" id="selected-run-label">—</span>
+        </div>
+        <div id="traces-list" class="list-container"></div>
+      </section>
+    </aside>
+
+    <!-- Center Panel: Waterfall / Gantt Timeline -->
+    <section class="panel timeline-panel">
+      <div class="panel-header timeline-header">
+        <div>
+          <h2>Span Waterfall Timeline</h2>
+          <div class="trace-meta-row" id="trace-meta-row">Select a trace to inspect its OpenTelemetry spans</div>
+        </div>
+        <div class="legend" aria-label="Span kind legend">
+          <span class="legend-item"><i class="dot kind-agent_step"></i>agent_step</span>
+          <span class="legend-item"><i class="dot kind-asr"></i>asr</span>
+          <span class="legend-item"><i class="dot kind-retrieval"></i>retrieval</span>
+          <span class="legend-item"><i class="dot kind-llm"></i>llm</span>
+          <span class="legend-item"><i class="dot kind-tool"></i>tool</span>
+          <span class="legend-item"><i class="dot kind-tts"></i>tts</span>
+        </div>
+      </div>
+
+      <div class="waterfall-ruler" id="waterfall-ruler">
+        <span>0 ms</span>
+        <span id="ruler-mid">—</span>
+        <span id="ruler-end">—</span>
+      </div>
+
+      <div id="waterfall-container" class="waterfall-container">
+        <div class="empty-state">Select a trace from the left panel to visualize spans.</div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Span Attribute Inspector -->
+    <aside class="panel inspector-panel">
+      <div class="panel-header">
+        <h2>Span Inspector</h2>
+        <span class="hint-text">OTel + agentlens.*</span>
+      </div>
+      <div id="inspector-content" class="inspector-content">
+        <div class="empty-state">Click any span bar in the timeline to inspect its schema attributes, redacted I/O, and SHA-256 hashes.</div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
